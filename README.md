@@ -4,7 +4,7 @@ A service for taking attendance using camera-captured faces and face-recognition
 
 ## Status
 
-This project is at an early stage. Setup instructions, supported workflows, and operational details will be added when the application structure is in place.
+This project is at an early stage. Local PostgreSQL and Flyway setup is documented in [LOCAL_SETUP.md](LOCAL_SETUP.md). Recognition and message consumers are not implemented yet.
 
 ## Technology
 
@@ -18,36 +18,36 @@ This project is at an early stage. Setup instructions, supported workflows, and 
 ### Prerequisites
 
 - Java 25
-- Build tool: TBD
+- Maven Wrapper (mvnw / mvnw.cmd)
 
 ### Build and run
 
-Build and run commands will be added once the build tool and application entry point are established.
+Follow [LOCAL_SETUP.md](LOCAL_SETUP.md) to start PostgreSQL and load environment variables before running Maven.
 
 ```sh
-# TODO: Add build command
-# TODO: Add run command
+./mvnw test
+./mvnw spring-boot:run
 ```
 
 ## Configuration
 
-Configuration and test environment variables have not been defined yet.
+See [.env.example](.env.example) and [LOCAL_SETUP.md](LOCAL_SETUP.md). Spring Boot does not load .env automatically.
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| TBD | TBD | TBD |
+| DB_PASSWORD | PostgreSQL password | Required |
 
 ## Tests
 
-Test instructions and required environment variables will be documented here when the test setup is available.
+The existing context test requires the local PostgreSQL container and environment variables from LOCAL_SETUP.md.
 
 ```sh
-# TODO: Add test command
+./mvnw test
 ```
 
 ## Project structure
 
-The project structure will be documented as application modules are added.
+Base package: com.eduops.beta2. Layers: config, listener, job, facade, service, repository, entity, dto, mapper.
 
 ## Privacy
 

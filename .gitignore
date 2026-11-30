@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local secrets
+.env
+
+# Local docs / AI instructions
+/LOCAL_SETUP.md
+/AGENTS.md
+/reports/
