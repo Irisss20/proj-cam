@@ -1,4 +1,4 @@
-package com.example.proj_cam;
+package com.eduops.beta2;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
