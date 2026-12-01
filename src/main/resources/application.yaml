@@ -29,3 +29,7 @@ spring:
     virtual-host: ${RABBITMQ_VHOST:/}
   quartz:
     auto-startup: false
+
+beta2:
+  organization-ids: ${BETA2_ORGANIZATION_IDS}
+  node-id: ${BETA2_NODE_ID}
