@@ -1,6 +1,7 @@
 package com.eduops.beta2.service.vector.impl;
 
 import com.eduops.beta2.dto.vector.FaceVectorDto;
+import com.eduops.beta2.dto.vector.FaceVectorSaveDto;
 import com.eduops.beta2.entity.FaceVectorEntity;
 import com.eduops.beta2.mapper.vector.FaceVectorMapper;
 import com.eduops.beta2.repository.FaceVectorRepository;
@@ -24,34 +25,20 @@ public class FaceVectorServiceImpl implements FaceVectorService {
 
     @Override
     @Transactional
-    public FaceVectorDto save(
-            Long orgId,
-            Long studentId,
-            String modelVersion,
-            float[] embedding
-    ) {
+    public FaceVectorDto save(Long orgId, FaceVectorSaveDto dto) {
 
-        validateId(orgId);
-        validateId(studentId);
-        validateModel(modelVersion);
-
-        if (embedding == null || embedding.length == 0) throw invalid("embedding must not be empty");
-
-        float[] copy = embedding.clone();
-
-        for (float value : copy) if (!Float.isFinite(value)) throw invalid("embedding must contain finite values");
-
-        FaceVectorEntity entity = repository.findByOrgIdAndStudentIdAndModelVersion(orgId, studentId, modelVersion)
+        FaceVectorEntity entity = repository.findVector(orgId, dto.studentId(), dto.modelVersion())
                 .orElseGet(FaceVectorEntity::new);
 
         entity.setOrgId(orgId);
-        entity.setStudentId(studentId);
-        entity.setModelVersion(modelVersion);
-        entity.setEmbedding(copy);
+        FaceVectorSaveDto preparedDto = new FaceVectorSaveDto(
+                dto.studentId(), dto.modelVersion(), dto.embedding().clone()
+        );
+        mapper.update(preparedDto, entity);
 
         FaceVectorDto result = mapper.toDto(repository.save(entity));
 
-        log.info("[Vector] Saved orgId={} studentId={}", orgId, studentId);
+        log.info("[Vector] Saved orgId={} studentId={}", orgId, dto.studentId());
 
         return result;
     }
@@ -59,33 +46,19 @@ public class FaceVectorServiceImpl implements FaceVectorService {
     @Override
     public Optional<FaceVectorDto> get(Long orgId, Long studentId, String modelVersion) {
 
-        validateId(orgId);
-        validateId(studentId);
-        validateModel(modelVersion);
-
-        return repository.findByOrgIdAndStudentIdAndModelVersion(orgId, studentId, modelVersion).map(mapper::toDto);
+        return repository.findVector(orgId, studentId, modelVersion).map(mapper::toDto);
     }
 
     @Override
     public List<FaceVectorDto> findForStudents(Long orgId, Collection<Long> studentIds, String modelVersion) {
 
-        validateId(orgId);
-        validateModel(modelVersion);
-
-        if (studentIds == null) throw invalid("studentIds is required");
-        studentIds.forEach(this::validateId);
-        if (studentIds.isEmpty()) return List.of();
-
-        return repository.findAllByOrgIdAndStudentIdInAndModelVersion(orgId, studentIds, modelVersion)
+        return repository.findForStudents(orgId, studentIds, modelVersion)
                 .stream().map(mapper::toDto).toList();
     }
 
     @Override
     @Transactional
     public long deleteForStudent(Long orgId, Long studentId) {
-
-        validateId(orgId);
-        validateId(studentId);
 
         long deleted = repository.deleteByOrgIdAndStudentId(orgId, studentId);
 
@@ -94,17 +67,4 @@ public class FaceVectorServiceImpl implements FaceVectorService {
         return deleted;
     }
 
-    private void validateId(Long value) {
-        if (value == null || value <= 0) throw invalid("organization and student IDs must be positive");
-    }
-
-    private void validateModel(String value) {
-        if (value == null || value.isBlank() || value.length() > 255)
-            throw invalid("modelVersion is blank or too long");
-    }
-
-    private IllegalArgumentException invalid(String message) {
-        log.warn("[Vector] Invalid input: {}", message);
-        return new IllegalArgumentException(message);
-    }
 }

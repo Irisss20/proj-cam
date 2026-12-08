@@ -1,7 +1,7 @@
 package com.eduops.beta2.mapper.camera;
 
 import com.eduops.beta2.dto.camera.CameraDto;
-import com.eduops.beta2.dto.camera.CameraWriteDto;
+import com.eduops.beta2.dto.camera.CameraSaveDto;
 import com.eduops.beta2.entity.CameraEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -14,5 +14,5 @@ public interface CameraMapper {
 
     @Mapping(target = "uuid", ignore = true)
     @Mapping(target = "orgId", ignore = true)
-    void update(CameraWriteDto dto, @MappingTarget CameraEntity entity);
+    void update(CameraSaveDto dto, @MappingTarget CameraEntity entity);
 }

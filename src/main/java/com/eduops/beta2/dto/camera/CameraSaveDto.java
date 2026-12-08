@@ -1,6 +1,6 @@
 package com.eduops.beta2.dto.camera;
 
-public record CameraWriteDto(
+public record CameraSaveDto(
         String url,
         String roomNumber,
         String password,
@@ -8,6 +8,6 @@ public record CameraWriteDto(
 ) {
     @Override
     public String toString() {
-        return "CameraWriteDto[redacted]";
+        return "CameraSaveDto[redacted]";
     }
 }

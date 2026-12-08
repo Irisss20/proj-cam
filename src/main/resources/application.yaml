@@ -22,6 +22,7 @@ spring:
     vault:
       enabled: ${SPRING_CLOUD_VAULT_ENABLED:false}
   rabbitmq:
+    connection-timeout: 20s
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:guest}
