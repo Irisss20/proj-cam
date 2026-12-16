@@ -29,9 +29,31 @@ class RabbitTopologyIntegrationTest {
                     RabbitConfig.EVENTS_DLQ, RabbitConfig.TASKS_DLQ)) {
                 admin.purgeQueue(queue);
             }
+            for (String operation : RabbitConfig.CRUD_OPERATIONS) {
+                admin.purgeQueue(RabbitConfig.crudQueueName("test", operation));
+            }
             Channel channel = factory.createConnection().createChannel(false);
             try {
                 channel.confirmSelect();
+                for (String targetOperation : RabbitConfig.CRUD_OPERATIONS) {
+                    String routingKey = RabbitConfig.crudRoutingKey("test", targetOperation);
+                    publish(channel, RabbitConfig.COMMANDS_EXCHANGE, routingKey, "cmd:" + targetOperation);
+                    for (String checkedOperation : RabbitConfig.CRUD_OPERATIONS) {
+                        String queueName = RabbitConfig.crudQueueName("test", checkedOperation);
+                        GetResponse response = channel.basicGet(queueName, true);
+                        if (checkedOperation.equals(targetOperation)) {
+                            assertEquals("cmd:" + targetOperation, body(response));
+                        } else {
+                            assertNull(response, "Unexpected routing of " + routingKey + " into " + queueName);
+                        }
+                    }
+                }
+                publish(channel, RabbitConfig.COMMANDS_EXCHANGE,
+                        RabbitConfig.crudRoutingKey("other", RabbitConfig.OP_CAMERA_CREATE), "foreign-worker");
+                for (String operation : RabbitConfig.CRUD_OPERATIONS) {
+                    assertNull(channel.basicGet(RabbitConfig.crudQueueName("test", operation), true));
+                }
+
                 publish(channel, RabbitConfig.EVENTS_EXCHANGE, "org.101.photo.uploaded", "first");
                 publish(channel, RabbitConfig.EVENTS_EXCHANGE, "org.202.camera.created", "second");
                 publish(channel, RabbitConfig.EVENTS_EXCHANGE, "org.303.photo.uploaded", "foreign");
