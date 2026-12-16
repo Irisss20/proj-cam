@@ -39,6 +39,22 @@ spring:
         acknowledge-mode: auto
   quartz:
     auto-startup: false
+    job-store-type: jdbc
+    wait-for-jobs-to-complete-on-shutdown: true
+    jdbc:
+      initialize-schema: never
+    properties:
+      org:
+        quartz:
+          scheduler:
+            instanceName: beta2-scheduler
+            instanceId: AUTO
+          jobStore:
+            driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+            tablePrefix: QRTZ_
+            isClustered: false
+          threadPool:
+            threadCount: 5
 
 beta2:
   organization-ids: ${BETA2_ORGANIZATION_IDS}
