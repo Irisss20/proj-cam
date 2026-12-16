@@ -9,4 +9,11 @@ public record CameraDto(
         String roomNumber,
         boolean active
 ) {
+    @Override
+    public String toString() {
+        return "CameraDto[uuid=" + uuid
+                + ", orgId=" + orgId
+                + ", roomNumber=" + roomNumber
+                + ", active=" + active + "]";
+    }
 }
