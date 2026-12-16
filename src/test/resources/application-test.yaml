@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${TEST_DB_HOST:localhost}:${TEST_DB_PORT:5433}/${TEST_DB_NAME:proj_cam_test}
+    username: ${TEST_DB_USERNAME:proj_cam}
+    password: ${TEST_DB_PASSWORD:${DB_PASSWORD}}
+  cloud:
+    vault:
+      enabled: false
+  rabbitmq:
+    host: ${TEST_RABBITMQ_HOST:localhost}
+    port: ${TEST_RABBITMQ_PORT:5679}
+    virtual-host: ${TEST_RABBITMQ_VHOST:beta2-topology-check}
+    username: ${TEST_RABBITMQ_USERNAME:guest}
+    password: ${TEST_RABBITMQ_PASSWORD:guest}
+
+beta2:
+  organization-ids: 1,2
+  worker-id: beta2-it
+  command-journal:
+    hmac-secret: ${TEST_HMAC_SECRET:integration-test-hmac-secret-key}
+  rabbit:
+    publish-retry:
+      initial-interval: 150ms
+      multiplier: 1.0
+      max-interval: 150ms
